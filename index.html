@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBONIX | Academy</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Fira+Code:wght@400;500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- AOS Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00D1FF;
+            --secondary: #6C63FF;
+            --bg-dark: #02040a;
+            --terminal-bg: #0d1117;
+            --glass: rgba(255, 255, 255, 0.05);
+            --code-font: 'Fira Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        html { scroll-behavior: smooth; }
+        body { 
+            background: var(--bg-dark); 
+            color: #fff; 
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Tech Cursor */
+        #cursor {
+            position: fixed; width: 20px; height: 20px; border: 2px solid var(--primary);
+            border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%);
+            z-index: 9999; transition: width 0.2s, height 0.2s;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        canvas#bg { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* Navigation */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 8%; position: fixed; width: 100%; z-index: 1000;
+            background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 209, 255, 0.1);
+        }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 24px; color: var(--primary); text-decoration: none; font-weight: 700; letter-spacing: 2px; }
+        nav a { margin-left: 25px; text-decoration: none; color: #ccc; font-family: var(--code-font); font-size: 13px; transition: 0.3s; }
+        nav a:hover { color: var(--primary); }
+
+        /* Hero Section */
+        .hero { height: 100vh; display: flex; align-items: center; padding: 0 8%; }
+        .hero-content { max-width: 700px; z-index: 5; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(40px, 6vw, 65px); line-height: 1.1; margin-bottom: 20px; }
+        .hero h1 span { color: var(--primary); }
+        .hero p { font-size: 18px; color: #aaa; margin-bottom: 30px; font-family: var(--code-font); min-height: 50px; }
+
+        /* Courses Grid */
+        section { padding: 100px 8%; }
+        .section-title { font-family: 'Orbitron', sans-serif; text-align: center; margin-bottom: 60px; font-size: 35px; text-transform: uppercase; letter-spacing: 3px; }
+        .section-title span { color: var(--primary); }
+
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .course-card {
+            background: #fff;
+            color: #000;
+            padding: 40px 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .course-card:hover { 
+            transform: translateY(-10px); 
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 209, 255, 0.3);
+        }
+        .course-card h3 { font-family: 'Orbitron', sans-serif; font-size: 22px; margin-bottom: 20px; font-weight: 700; }
+        .course-card p { font-size: 14px; line-height: 1.6; margin-bottom: 15px; font-weight: 500; }
+        
+        .course-card .price-info { margin-bottom: 20px; }
+        .course-card .price { font-family: var(--code-font); font-weight: 700; color: #000; display: block; font-size: 16px; }
+        .course-card .note { 
+            font-size: 11px; 
+            color: #666; 
+            font-style: italic; 
+            display: block; 
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        
+        .apply-btn {
+            background: #333;
+            color: #fff;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-block;
+        }
+        .apply-btn:hover { background: #000; letter-spacing: 1px; }
+
+        /* Terminal Window */
+        .terminal-window {
+            background: var(--terminal-bg); border-radius: 12px; overflow: hidden;
+            border: 1px solid #30363d; max-width: 800px; margin: 0 auto; font-family: var(--code-font);
+        }
+        .terminal-header { background: #161b22; padding: 12px 20px; display: flex; gap: 8px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f56; } .yellow { background: #ffbd2e; } .green { background: #27c93f; }
+        .terminal-body { padding: 30px; color: #d1d5da; font-size: 14px; line-height: 1.8; }
+
+        /* Google Form Section */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--glass);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,209,255,0.1);
+            overflow: hidden;
+        }
+        .form-container iframe {
+            width: 100%;
+            border-radius: 10px;
+            background: white;
+        }
+
+        footer { text-align: center; padding: 40px; border-top: 1px solid rgba(255,255,255,0.05); color: #444; font-family: var(--code-font); font-size: 12px; }
+
+        @media (max-width: 768px) { .hero { text-align: center; } nav { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <canvas id="bg"></canvas>
+
+    <header>
+        <a href="#" class="logo">ROBONIX_</a>
+        <nav>
+            <a href="#courses">//_PROGRAMS</a>
+            <a href="#terminal">//_LOGS</a>
+            <a href="#enroll">//_APPLY</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content" data-aos="fade-right">
+            <span style="color:var(--primary); font-family:var(--code-font);">> System.ready();</span>
+            <h1>The Elite <br><span>Tech Academy</span></h1>
+            <p id="typed"></p>
+            <a href="#enroll" class="apply-btn" style="background:var(--primary); color:#000;">Initialize_Handshake</a>
+        </div>
+    </section>
+
+    <section id="courses">
+        <h2 class="section-title" data-aos="fade-up">Available <span>Courses</span></h2>
+        <div class="courses-grid">
+            
+            <!-- Web Development -->
+            <div class="course-card" data-aos="fade-up">
+                <div>
+                    <h3>Web development</h3>
+                    <p>Become a Front-End Web Developer by completing a variety of projects for your portfolio - become an HTML, CSS and JavaScript expert.</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 1000 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+            <!-- Python -->
+            <div class="course-card" data-aos="fade-up" data-aos-delay="100">
+                <div>
+                    <h3>Python</h3>
+                    <p>Learn A-Z everything about Python, from the basics to advanced topics like Python GUI, Data Analysis, and more!</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 850 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+            <!-- AI -->
+            <div class="course-card" data-aos="fade-up" data-aos-delay="200">
+                <div>
+                    <h3>Artificial Intelligence</h3>
+                    <p>AI courses teach machine simulation of human intelligence. Crucial for building smart systems and cutting-edge applications.</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 750 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+            <!-- Scratch -->
+            <div class="course-card" data-aos="fade-up">
+                <div>
+                    <h3>Scratch</h3>
+                    <p>A visual programming language to create interactive stories, games, and animations while learning logic and problem-solving.</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 750 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+            <!-- Thunkable -->
+            <div class="course-card" data-aos="fade-up" data-aos-delay="100">
+                <div>
+                    <h3>Thunkable</h3>
+                    <p>A no-code platform that allows users to create native mobile applications for Android and iOS without writing code.</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 800 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+            <!-- Blockly -->
+            <div class="course-card" data-aos="fade-up" data-aos-delay="200">
+                <div>
+                    <h3>Blockly</h3>
+                    <p>Educational games designed by Google to teach computer programming principles through a visual, block-based language.</p>
+                </div>
+                <div class="price-info">
+                    <span class="price">Price: 700 per 6 lessons</span>
+                    <span class="note">* Note: Course completion depends on individual progress; additional lessons may be required.</span>
+                </div>
+                <a href="#enroll" class="apply-btn">Apply now</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="terminal" data-aos="fade-up">
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+            </div>
+            <div class="terminal-body">
+                <p><span style="color:var(--primary)">$</span> robonix --status</p>
+                <p>> Courses Loaded: 6</p>
+                <p>> System Status: Online & Secure</p>
+                <p>> Student Feedback: "Best place in Egypt to learn future skills."</p>
+                <p><span style="color:var(--primary)">$</span> <span class="blink">_</span></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="enroll">
+        <h2 class="section-title" data-aos="fade-up">Enroll <span>Now</span></h2>
+        <div class="form-container" data-aos="zoom-in">
+            <!-- Google Form Iframe -->
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSf893NWXv7rniRXDMWyvbDcAhkLrkFVexxDKFgi-16q0lrdJg/viewform?embedded=true" width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 ROBONIX ACADEMY | Alexandria, Egypt</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        new Typed('#typed', {
+            strings: [
+                '> Welcome to the future of learning.',
+                '> Master Web, Python, and AI.',
+                '> From Scratch to Pro Engineering.',
+                '> Your tech journey starts here.'
+            ],
+            typeSpeed: 50, backSpeed: 30, loop: true
+        });
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Three.js Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = [];
+        for (let i = 0; i < 6000; i++) {
+            starPos.push((Math.random() - 0.5) * 2000, (Math.random() - 0.5) * 2000, (Math.random() - 0.5) * 2000);
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+        const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x00D1FF, size: 0.7 }));
+        scene.add(stars);
+        camera.position.z = 5;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            stars.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
